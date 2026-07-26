@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Enums\EnrollmentStatus;
+use App\Http\Controllers\Concerns\InteractsWithListFilters;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreEnrollmentRequest;
 use App\Http\Requests\UpdateEnrollmentRequest;
@@ -13,12 +14,15 @@ use App\Models\Student;
 use App\Models\StudentEnrollment;
 use App\Services\EnrollmentService;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Routing\Controllers\HasMiddleware;
 use Illuminate\Routing\Controllers\Middleware;
 use Illuminate\View\View;
 
 class EnrollmentController extends Controller implements HasMiddleware
 {
+    use InteractsWithListFilters;
+
     public function __construct(private readonly EnrollmentService $enrollments) {}
 
     public static function middleware(): array
@@ -31,12 +35,37 @@ class EnrollmentController extends Controller implements HasMiddleware
         ];
     }
 
-    public function index(): View
+    public function index(Request $request): View
     {
+        $filters = $this->validatedListFilters($request, [
+            'status' => ['nullable', 'in:'.implode(',', array_column(EnrollmentStatus::cases(), 'value'))],
+        ]);
+        $sessionId = $this->resolveSessionFilter($request, $filters['academic_session_id'] ?? null);
+
+        $enrollments = StudentEnrollment::query()
+            ->with(['student', 'academicSession', 'schoolClass', 'section'])
+            ->when($sessionId, fn ($q) => $q->where('academic_session_id', $sessionId))
+            ->when($filters['class_id'] ?? null, fn ($q, $id) => $q->where('class_id', $id))
+            ->when($filters['section_id'] ?? null, fn ($q, $id) => $q->where('section_id', $id))
+            ->when($filters['status'] ?? null, fn ($q, $status) => $q->where('status', $status))
+            ->when($filters['q'] ?? null, function ($q, $search) {
+                $q->whereHas('student', function ($sq) use ($search) {
+                    $sq->where('admission_no', 'like', "%{$search}%")
+                        ->orWhere('first_name', 'like', "%{$search}%")
+                        ->orWhere('last_name', 'like', "%{$search}%");
+                });
+            })
+            ->orderBy('class_id')
+            ->orderBy('section_id')
+            ->orderBy('roll_no')
+            ->paginate($this->listPerPage())
+            ->withQueryString();
+
         return view('admin.enrollments.index', [
-            'enrollments' => StudentEnrollment::with(['student', 'academicSession', 'schoolClass', 'section'])
-                ->latest('id')
-                ->get(),
+            'enrollments' => $enrollments,
+            'filters' => array_merge($filters, ['academic_session_id' => $sessionId]),
+            'statuses' => EnrollmentStatus::cases(),
+            ...$this->academicFilterOptions(),
         ]);
     }
 

@@ -30,14 +30,42 @@ class PaymentController extends Controller implements HasMiddleware
 
     public function index(Request $request): View
     {
+        $filters = $request->validate([
+            'q' => ['nullable', 'string', 'max:100'],
+            'method' => ['nullable', 'in:'.implode(',', array_column(PaymentMethod::cases(), 'value'))],
+            'invoice_id' => ['nullable', 'integer', 'exists:invoices,id'],
+            'from' => ['nullable', 'date'],
+            'to' => ['nullable', 'date', 'after_or_equal:from'],
+        ]);
+
         $payments = Payment::query()
             ->with(['invoice.enrollment.student', 'receiver'])
-            ->when($request->filled('invoice_id'), fn ($q) => $q->where('invoice_id', $request->integer('invoice_id')))
+            ->when($filters['invoice_id'] ?? null, fn ($q, $id) => $q->where('invoice_id', $id))
+            ->when($filters['method'] ?? null, fn ($q, $method) => $q->where('method', $method))
+            ->when($filters['from'] ?? null, fn ($q, $from) => $q->whereDate('paid_at', '>=', $from))
+            ->when($filters['to'] ?? null, fn ($q, $to) => $q->whereDate('paid_at', '<=', $to))
+            ->when($filters['q'] ?? null, function ($q, $search) {
+                $q->where(function ($qq) use ($search) {
+                    $qq->where('transaction_ref', 'like', "%{$search}%")
+                        ->orWhereHas('invoice', function ($iq) use ($search) {
+                            $iq->where('invoice_no', 'like', "%{$search}%")
+                                ->orWhereHas('enrollment.student', function ($sq) use ($search) {
+                                    $sq->where('admission_no', 'like', "%{$search}%")
+                                        ->orWhere('first_name', 'like', "%{$search}%")
+                                        ->orWhere('last_name', 'like', "%{$search}%");
+                                });
+                        });
+                });
+            })
             ->orderByDesc('paid_at')
             ->paginate(20)
             ->withQueryString();
 
-        return view('admin.payments.index', ['payments' => $payments]);
+        return view('admin.payments.index', [
+            'payments' => $payments,
+            'filters' => $filters,
+            'methods' => PaymentMethod::cases(),
+        ]);
     }
 
     public function create(Request $request): View

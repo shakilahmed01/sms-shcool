@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Http\Controllers\Concerns\InteractsWithListFilters;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreFeeStructureRequest;
 use App\Http\Requests\UpdateFeeStructureRequest;
@@ -11,12 +12,15 @@ use App\Models\FeeType;
 use App\Models\SchoolClass;
 use App\Services\FeeService;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Routing\Controllers\HasMiddleware;
 use Illuminate\Routing\Controllers\Middleware;
 use Illuminate\View\View;
 
 class FeeStructureController extends Controller implements HasMiddleware
 {
+    use InteractsWithListFilters;
+
     public function __construct(private readonly FeeService $fees) {}
 
     public static function middleware(): array
@@ -27,13 +31,28 @@ class FeeStructureController extends Controller implements HasMiddleware
         ];
     }
 
-    public function index(): View
+    public function index(Request $request): View
     {
+        $filters = $this->validatedListFilters($request, [
+            'fee_type_id' => ['nullable', 'integer', 'exists:fee_types,id'],
+        ]);
+        $sessionId = $this->resolveSessionFilter($request, $filters['academic_session_id'] ?? null);
+
+        $structures = FeeStructure::query()
+            ->with(['academicSession', 'schoolClass', 'feeType'])
+            ->when($sessionId, fn ($q) => $q->where('academic_session_id', $sessionId))
+            ->when($filters['class_id'] ?? null, fn ($q, $id) => $q->where('class_id', $id))
+            ->when($filters['fee_type_id'] ?? null, fn ($q, $id) => $q->where('fee_type_id', $id))
+            ->orderBy('class_id')
+            ->orderBy('fee_type_id')
+            ->paginate($this->listPerPage())
+            ->withQueryString();
+
         return view('admin.fee-structures.index', [
-            'structures' => FeeStructure::with(['academicSession', 'schoolClass', 'feeType'])
-                ->orderBy('academic_session_id')
-                ->orderBy('class_id')
-                ->get(),
+            'structures' => $structures,
+            'feeTypes' => FeeType::orderBy('name')->get(),
+            'filters' => array_merge($filters, ['academic_session_id' => $sessionId]),
+            ...$this->academicFilterOptions(),
         ]);
     }
 

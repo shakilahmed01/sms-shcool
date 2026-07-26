@@ -38,17 +38,40 @@ class AdmissionController extends Controller implements HasMiddleware
 
     public function index(Request $request): View
     {
-        $query = Admission::with(['appliedClass', 'academicSession', 'reviewer', 'student'])
-            ->latest('id');
+        $filters = $request->validate([
+            'q' => ['nullable', 'string', 'max:100'],
+            'academic_session_id' => ['nullable', 'integer', 'exists:academic_sessions,id'],
+            'class_id' => ['nullable', 'integer', 'exists:classes,id'],
+            'status' => ['nullable', 'in:'.implode(',', array_column(AdmissionStatus::cases(), 'value'))],
+        ]);
 
-        if ($status = $request->string('status')->toString()) {
-            $query->where('status', $status);
-        }
+        $sessionId = $request->has('academic_session_id')
+            ? (isset($filters['academic_session_id']) ? (int) $filters['academic_session_id'] : null)
+            : AcademicSession::current()?->id;
+
+        $admissions = Admission::query()
+            ->with(['appliedClass', 'academicSession', 'reviewer', 'student'])
+            ->when($sessionId, fn ($q) => $q->where('academic_session_id', $sessionId))
+            ->when($filters['class_id'] ?? null, fn ($q, $id) => $q->where('applied_class_id', $id))
+            ->when($filters['status'] ?? null, fn ($q, $status) => $q->where('status', $status))
+            ->when($filters['q'] ?? null, function ($q, $search) {
+                $q->where(function ($qq) use ($search) {
+                    $qq->where('application_no', 'like', "%{$search}%")
+                        ->orWhere('first_name', 'like', "%{$search}%")
+                        ->orWhere('last_name', 'like', "%{$search}%");
+                });
+            })
+            ->latest('id')
+            ->paginate(20)
+            ->withQueryString();
 
         return view('admin.admissions.index', [
-            'admissions' => $query->get(),
+            'admissions' => $admissions,
             'statuses' => AdmissionStatus::cases(),
-            'currentStatus' => $status ?: null,
+            'filters' => array_merge($filters, ['academic_session_id' => $sessionId]),
+            'sessions' => AcademicSession::orderByDesc('start_date')->get(),
+            'classes' => SchoolClass::orderBy('numeric_order')->get(),
+            'currentSession' => AcademicSession::current(),
         ]);
     }
 

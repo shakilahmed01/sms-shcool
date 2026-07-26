@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Http\Controllers\Concerns\InteractsWithListFilters;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreClassSectionRequest;
 use App\Http\Requests\UpdateClassSectionRequest;
@@ -11,12 +12,15 @@ use App\Models\SchoolClass;
 use App\Models\Section;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Routing\Controllers\HasMiddleware;
 use Illuminate\Routing\Controllers\Middleware;
 use Illuminate\View\View;
 
 class ClassSectionController extends Controller implements HasMiddleware
 {
+    use InteractsWithListFilters;
+
     public static function middleware(): array
     {
         return [
@@ -27,16 +31,24 @@ class ClassSectionController extends Controller implements HasMiddleware
         ];
     }
 
-    public function index(): View
+    public function index(Request $request): View
     {
+        $filters = $this->validatedListFilters($request);
+        $sessionId = $this->resolveSessionFilter($request, $filters['academic_session_id'] ?? null);
+
+        $classSections = ClassSection::query()
+            ->with(['schoolClass', 'section', 'academicSession'])
+            ->when($sessionId, fn ($q) => $q->where('academic_session_id', $sessionId))
+            ->when($filters['class_id'] ?? null, fn ($q, $id) => $q->where('class_id', $id))
+            ->when($filters['section_id'] ?? null, fn ($q, $id) => $q->where('section_id', $id))
+            ->orderByDesc('id')
+            ->paginate($this->listPerPage())
+            ->withQueryString();
+
         return view('admin.class-sections.index', [
-            'classSections' => ClassSection::with(['schoolClass', 'section', 'academicSession'])
-                ->join('classes', 'classes.id', '=', 'class_sections.class_id')
-                ->join('academic_sessions', 'academic_sessions.id', '=', 'class_sections.academic_session_id')
-                ->orderByDesc('academic_sessions.start_date')
-                ->orderBy('classes.numeric_order')
-                ->select('class_sections.*')
-                ->get(),
+            'classSections' => $classSections,
+            'filters' => array_merge($filters, ['academic_session_id' => $sessionId]),
+            ...$this->academicFilterOptions(),
         ]);
     }
 

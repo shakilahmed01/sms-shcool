@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Enums\ExamStatus;
+use App\Http\Controllers\Concerns\InteractsWithListFilters;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreExamRequest;
 use App\Http\Requests\UpdateExamRequest;
@@ -9,12 +11,15 @@ use App\Models\AcademicSession;
 use App\Models\Exam;
 use App\Services\ExamService;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Routing\Controllers\HasMiddleware;
 use Illuminate\Routing\Controllers\Middleware;
 use Illuminate\View\View;
 
 class ExamController extends Controller implements HasMiddleware
 {
+    use InteractsWithListFilters;
+
     public function __construct(private readonly ExamService $exams) {}
 
     public static function middleware(): array
@@ -26,12 +31,27 @@ class ExamController extends Controller implements HasMiddleware
         ];
     }
 
-    public function index(): View
+    public function index(Request $request): View
     {
+        $filters = $this->validatedListFilters($request, [
+            'status' => ['nullable', 'in:'.implode(',', array_column(ExamStatus::cases(), 'value'))],
+        ]);
+        $sessionId = $this->resolveSessionFilter($request, $filters['academic_session_id'] ?? null);
+
+        $exams = Exam::query()
+            ->with('academicSession')
+            ->when($sessionId, fn ($q) => $q->where('academic_session_id', $sessionId))
+            ->when($filters['status'] ?? null, fn ($q, $status) => $q->where('status', $status))
+            ->when($filters['q'] ?? null, fn ($q, $search) => $q->where('name', 'like', "%{$search}%"))
+            ->orderByDesc('start_date')
+            ->paginate($this->listPerPage())
+            ->withQueryString();
+
         return view('admin.exams.index', [
-            'exams' => Exam::with('academicSession')
-                ->orderByDesc('start_date')
-                ->get(),
+            'exams' => $exams,
+            'statuses' => ExamStatus::cases(),
+            'filters' => array_merge($filters, ['academic_session_id' => $sessionId]),
+            ...$this->academicFilterOptions(),
         ]);
     }
 

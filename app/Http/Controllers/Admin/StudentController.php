@@ -5,12 +5,10 @@ namespace App\Http\Controllers\Admin;
 use App\Enums\EnrollmentStatus;
 use App\Enums\Gender;
 use App\Enums\StudentStatus;
+use App\Http\Controllers\Concerns\InteractsWithListFilters;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreStudentRequest;
 use App\Http\Requests\UpdateStudentRequest;
-use App\Models\AcademicSession;
-use App\Models\SchoolClass;
-use App\Models\Section;
 use App\Models\Student;
 use App\Services\StudentService;
 use Illuminate\Http\RedirectResponse;
@@ -21,6 +19,8 @@ use Illuminate\View\View;
 
 class StudentController extends Controller implements HasMiddleware
 {
+    use InteractsWithListFilters;
+
     public function __construct(private readonly StudentService $students) {}
 
     public static function middleware(): array
@@ -35,18 +35,11 @@ class StudentController extends Controller implements HasMiddleware
 
     public function index(Request $request): View
     {
-        $filters = $request->validate([
-            'q' => ['nullable', 'string', 'max:100'],
-            'academic_session_id' => ['nullable', 'integer', 'exists:academic_sessions,id'],
-            'class_id' => ['nullable', 'integer', 'exists:classes,id'],
-            'section_id' => ['nullable', 'integer', 'exists:sections,id'],
+        $filters = $this->validatedListFilters($request, [
             'status' => ['nullable', 'in:'.implode(',', array_column(StudentStatus::cases(), 'value'))],
         ]);
 
-        $currentSession = AcademicSession::query()->where('is_current', true)->first();
-        $sessionId = $request->has('academic_session_id')
-            ? (isset($filters['academic_session_id']) ? (int) $filters['academic_session_id'] : null)
-            : $currentSession?->id;
+        $sessionId = $this->resolveSessionFilter($request, $filters['academic_session_id'] ?? null);
 
         $students = Student::query()
             ->with([
@@ -83,17 +76,14 @@ class StudentController extends Controller implements HasMiddleware
                 }
             )
             ->orderBy('admission_no')
-            ->paginate(20)
+            ->paginate($this->listPerPage())
             ->withQueryString();
 
         return view('admin.students.index', [
             'students' => $students,
             'filters' => array_merge($filters, ['academic_session_id' => $sessionId]),
-            'sessions' => AcademicSession::query()->orderByDesc('start_date')->get(),
-            'classes' => SchoolClass::query()->orderBy('numeric_order')->get(),
-            'sections' => Section::query()->orderBy('name')->get(),
             'statuses' => StudentStatus::cases(),
-            'currentSession' => $currentSession,
+            ...$this->academicFilterOptions(),
         ]);
     }
 

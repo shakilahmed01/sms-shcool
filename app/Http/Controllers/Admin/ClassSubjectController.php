@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Http\Controllers\Concerns\InteractsWithListFilters;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreClassSubjectRequest;
 use App\Http\Requests\UpdateClassSubjectRequest;
@@ -11,12 +12,15 @@ use App\Models\SchoolClass;
 use App\Models\Subject;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Routing\Controllers\HasMiddleware;
 use Illuminate\Routing\Controllers\Middleware;
 use Illuminate\View\View;
 
 class ClassSubjectController extends Controller implements HasMiddleware
 {
+    use InteractsWithListFilters;
+
     public static function middleware(): array
     {
         return [
@@ -27,16 +31,27 @@ class ClassSubjectController extends Controller implements HasMiddleware
         ];
     }
 
-    public function index(): View
+    public function index(Request $request): View
     {
+        $filters = $this->validatedListFilters($request, [
+            'subject_id' => ['nullable', 'integer', 'exists:subjects,id'],
+        ]);
+        $sessionId = $this->resolveSessionFilter($request, $filters['academic_session_id'] ?? null);
+
+        $classSubjects = ClassSubject::query()
+            ->with(['schoolClass', 'subject', 'academicSession'])
+            ->when($sessionId, fn ($q) => $q->where('academic_session_id', $sessionId))
+            ->when($filters['class_id'] ?? null, fn ($q, $id) => $q->where('class_id', $id))
+            ->when($filters['subject_id'] ?? null, fn ($q, $id) => $q->where('subject_id', $id))
+            ->orderByDesc('id')
+            ->paginate($this->listPerPage())
+            ->withQueryString();
+
         return view('admin.class-subjects.index', [
-            'classSubjects' => ClassSubject::with(['schoolClass', 'subject', 'academicSession'])
-                ->join('classes', 'classes.id', '=', 'class_subjects.class_id')
-                ->join('academic_sessions', 'academic_sessions.id', '=', 'class_subjects.academic_session_id')
-                ->orderByDesc('academic_sessions.start_date')
-                ->orderBy('classes.numeric_order')
-                ->select('class_subjects.*')
-                ->get(),
+            'classSubjects' => $classSubjects,
+            'subjects' => Subject::orderBy('name')->get(),
+            'filters' => array_merge($filters, ['academic_session_id' => $sessionId]),
+            ...$this->academicFilterOptions(),
         ]);
     }
 
