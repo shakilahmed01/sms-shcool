@@ -4,7 +4,15 @@
 >
     <div class="flex h-14 items-center gap-2 border-b border-slate-200 px-4">
         <a href="{{ route('dashboard') }}" class="flex min-w-0 items-center gap-2">
-            <x-application-logo class="h-8 w-auto shrink-0 fill-current text-slate-800" />
+            @if (! empty($school?->logo))
+                <img
+                    src="{{ Storage::url($school->logo) }}"
+                    alt="{{ $school->name ?? config('app.name') }}"
+                    class="h-8 w-8 shrink-0 rounded object-contain"
+                >
+            @else
+                <x-application-logo class="h-8 w-auto shrink-0 fill-current text-slate-800" />
+            @endif
             <span class="truncate text-sm font-semibold text-slate-900">{{ $school->name ?? config('app.name') }}</span>
         </a>
     </div>

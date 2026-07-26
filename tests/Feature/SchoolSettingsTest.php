@@ -62,6 +62,11 @@ class SchoolSettingsTest extends TestCase
         $settings = SchoolSetting::current()->fresh();
         $this->assertNotNull($settings->logo);
         Storage::disk('public')->assertExists($settings->logo);
+
+        $this->actingAs($this->admin)
+            ->get('/dashboard')
+            ->assertOk()
+            ->assertSee(Storage::url($settings->logo), false);
     }
 
     public function test_uploading_new_logo_deletes_old_one(): void
