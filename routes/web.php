@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\AcademicSessionController;
 use App\Http\Controllers\Admin\AdmissionController;
+use App\Http\Controllers\Admin\AttendanceController;
 use App\Http\Controllers\Admin\ClassSectionController;
 use App\Http\Controllers\Admin\ClassSubjectController;
 use App\Http\Controllers\Admin\EnrollmentController;
@@ -68,6 +69,22 @@ Route::middleware(['auth', 'verified', 'role:super_admin|admin'])
         Route::post('admissions/{admission}/reject', [AdmissionController::class, 'reject'])
             ->name('admissions.reject');
         Route::resource('admissions', AdmissionController::class);
+    });
+
+/*
+ * Attendance — admins and teachers (class assignment limits come later).
+ */
+Route::middleware(['auth', 'verified', 'role:super_admin|admin|teacher'])
+    ->prefix('admin')
+    ->name('admin.')
+    ->group(function () {
+        Route::get('attendance', [AttendanceController::class, 'index'])->name('attendance.index');
+        Route::get('attendance/mark', [AttendanceController::class, 'create'])->name('attendance.create');
+        Route::post('attendance/mark', [AttendanceController::class, 'store'])->name('attendance.store');
+        Route::delete('attendance/{attendance}', [AttendanceController::class, 'destroy'])->name('attendance.destroy');
+        Route::get('attendance/reports/daily', [AttendanceController::class, 'daily'])->name('attendance.reports.daily');
+        Route::get('attendance/reports/monthly', [AttendanceController::class, 'monthly'])->name('attendance.reports.monthly');
+        Route::get('attendance/reports/student', [AttendanceController::class, 'student'])->name('attendance.reports.student');
     });
 
 require __DIR__.'/auth.php';
