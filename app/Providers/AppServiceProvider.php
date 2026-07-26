@@ -6,9 +6,13 @@ use App\Models\Admission;
 use App\Models\Attendance;
 use App\Models\Exam;
 use App\Models\ExamSchedule;
+use App\Models\FeeStructure;
+use App\Models\FeeType;
 use App\Models\Grade;
 use App\Models\Guardian;
+use App\Models\Invoice;
 use App\Models\Mark;
+use App\Models\Payment;
 use App\Models\Period;
 use App\Models\Student;
 use App\Models\StudentEnrollment;
@@ -19,9 +23,13 @@ use App\Policies\AdmissionPolicy;
 use App\Policies\AttendancePolicy;
 use App\Policies\ExamPolicy;
 use App\Policies\ExamSchedulePolicy;
+use App\Policies\FeeStructurePolicy;
+use App\Policies\FeeTypePolicy;
 use App\Policies\GradePolicy;
 use App\Policies\GuardianPolicy;
+use App\Policies\InvoicePolicy;
 use App\Policies\MarkPolicy;
+use App\Policies\PaymentPolicy;
 use App\Policies\PeriodPolicy;
 use App\Policies\StudentEnrollmentPolicy;
 use App\Policies\StudentPolicy;
@@ -62,5 +70,9 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(ExamSchedule::class, ExamSchedulePolicy::class);
         Gate::policy(Mark::class, MarkPolicy::class);
         Gate::policy(Grade::class, GradePolicy::class);
+        Gate::policy(FeeType::class, FeeTypePolicy::class);
+        Gate::policy(FeeStructure::class, FeeStructurePolicy::class);
+        Gate::policy(Invoice::class, InvoicePolicy::class);
+        Gate::policy(Payment::class, PaymentPolicy::class);
     }
 }

@@ -8,9 +8,13 @@ use App\Http\Controllers\Admin\ClassSubjectController;
 use App\Http\Controllers\Admin\EnrollmentController;
 use App\Http\Controllers\Admin\ExamController;
 use App\Http\Controllers\Admin\ExamScheduleController;
+use App\Http\Controllers\Admin\FeeStructureController;
+use App\Http\Controllers\Admin\FeeTypeController;
 use App\Http\Controllers\Admin\GradeController;
 use App\Http\Controllers\Admin\GuardianController;
+use App\Http\Controllers\Admin\InvoiceController;
 use App\Http\Controllers\Admin\MarkController;
+use App\Http\Controllers\Admin\PaymentController;
 use App\Http\Controllers\Admin\PeriodController;
 use App\Http\Controllers\Admin\ResultController;
 use App\Http\Controllers\Admin\SchoolClassController;
@@ -136,6 +140,20 @@ Route::middleware(['auth', 'verified', 'role:super_admin|admin|teacher'])
             ->name('results.report-card.pdf');
 
         Route::resource('grades', GradeController::class)->except('show');
+    });
+
+/*
+ * Fees & payments — admins and accountants.
+ */
+Route::middleware(['auth', 'verified', 'role:super_admin|admin|accountant'])
+    ->prefix('admin')
+    ->name('admin.')
+    ->group(function () {
+        Route::resource('fee-types', FeeTypeController::class)->except('show');
+        Route::resource('fee-structures', FeeStructureController::class)->except('show');
+        Route::resource('invoices', InvoiceController::class)->except(['edit', 'update']);
+        Route::get('payments/{payment}/receipt', [PaymentController::class, 'receipt'])->name('payments.receipt');
+        Route::resource('payments', PaymentController::class)->except(['edit', 'update']);
     });
 
 require __DIR__.'/auth.php';
