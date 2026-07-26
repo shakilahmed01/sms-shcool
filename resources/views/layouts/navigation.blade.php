@@ -16,6 +16,29 @@
                         {{ __('Dashboard') }}
                     </x-nav-link>
 
+                    @if (Auth::user()->hasAnyRole(['super_admin', 'admin']) && Auth::user()->can('academic.view'))
+                        <div class="hidden sm:flex sm:items-center">
+                            <x-dropdown align="left" width="48">
+                                <x-slot name="trigger">
+                                    <button class="inline-flex items-center h-16 px-1 pt-1 border-b-2 {{ request()->routeIs('admin.academic-sessions.*', 'admin.classes.*', 'admin.sections.*', 'admin.subjects.*', 'admin.class-sections.*', 'admin.class-subjects.*') ? 'border-indigo-400 text-gray-900' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300' }} text-sm font-medium leading-5 focus:outline-none transition duration-150 ease-in-out">
+                                        {{ __('Academic') }}
+                                        <svg class="ms-1 fill-current h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20">
+                                            <path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd" />
+                                        </svg>
+                                    </button>
+                                </x-slot>
+                                <x-slot name="content">
+                                    <x-dropdown-link :href="route('admin.academic-sessions.index')">{{ __('Sessions') }}</x-dropdown-link>
+                                    <x-dropdown-link :href="route('admin.classes.index')">{{ __('Classes') }}</x-dropdown-link>
+                                    <x-dropdown-link :href="route('admin.sections.index')">{{ __('Sections') }}</x-dropdown-link>
+                                    <x-dropdown-link :href="route('admin.subjects.index')">{{ __('Subjects') }}</x-dropdown-link>
+                                    <x-dropdown-link :href="route('admin.class-sections.index')">{{ __('Class Sections') }}</x-dropdown-link>
+                                    <x-dropdown-link :href="route('admin.class-subjects.index')">{{ __('Class Subjects') }}</x-dropdown-link>
+                                </x-slot>
+                            </x-dropdown>
+                        </div>
+                    @endif
+
                     @if (Auth::user()->hasAnyRole(['super_admin', 'admin']) && Auth::user()->can('settings.view'))
                         <x-nav-link :href="route('admin.settings.edit')" :active="request()->routeIs('admin.settings.*')">
                             {{ __('School Settings') }}
@@ -76,6 +99,27 @@
             <x-responsive-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')">
                 {{ __('Dashboard') }}
             </x-responsive-nav-link>
+
+            @if (Auth::user()->hasAnyRole(['super_admin', 'admin']) && Auth::user()->can('academic.view'))
+                <x-responsive-nav-link :href="route('admin.academic-sessions.index')" :active="request()->routeIs('admin.academic-sessions.*')">
+                    {{ __('Sessions') }}
+                </x-responsive-nav-link>
+                <x-responsive-nav-link :href="route('admin.classes.index')" :active="request()->routeIs('admin.classes.*')">
+                    {{ __('Classes') }}
+                </x-responsive-nav-link>
+                <x-responsive-nav-link :href="route('admin.sections.index')" :active="request()->routeIs('admin.sections.*')">
+                    {{ __('Sections') }}
+                </x-responsive-nav-link>
+                <x-responsive-nav-link :href="route('admin.subjects.index')" :active="request()->routeIs('admin.subjects.*')">
+                    {{ __('Subjects') }}
+                </x-responsive-nav-link>
+                <x-responsive-nav-link :href="route('admin.class-sections.index')" :active="request()->routeIs('admin.class-sections.*')">
+                    {{ __('Class Sections') }}
+                </x-responsive-nav-link>
+                <x-responsive-nav-link :href="route('admin.class-subjects.index')" :active="request()->routeIs('admin.class-subjects.*')">
+                    {{ __('Class Subjects') }}
+                </x-responsive-nav-link>
+            @endif
 
             @if (Auth::user()->hasAnyRole(['super_admin', 'admin']) && Auth::user()->can('settings.view'))
                 <x-responsive-nav-link :href="route('admin.settings.edit')" :active="request()->routeIs('admin.settings.*')">

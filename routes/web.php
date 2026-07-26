@@ -1,6 +1,12 @@
 <?php
 
+use App\Http\Controllers\Admin\AcademicSessionController;
+use App\Http\Controllers\Admin\ClassSectionController;
+use App\Http\Controllers\Admin\ClassSubjectController;
+use App\Http\Controllers\Admin\SchoolClassController;
 use App\Http\Controllers\Admin\SchoolSettingController;
+use App\Http\Controllers\Admin\SectionController;
+use App\Http\Controllers\Admin\SubjectController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 
@@ -32,6 +38,16 @@ Route::middleware(['auth', 'verified', 'role:super_admin|admin'])
         Route::put('/settings', [SchoolSettingController::class, 'update'])
             ->middleware('permission:settings.update')
             ->name('settings.update');
+
+        // Academic foundation (permissions enforced per action in each controller)
+        Route::post('academic-sessions/{academic_session}/make-current', [AcademicSessionController::class, 'makeCurrent'])
+            ->name('academic-sessions.make-current');
+        Route::resource('academic-sessions', AcademicSessionController::class)->except('show');
+        Route::resource('classes', SchoolClassController::class)->except('show');
+        Route::resource('sections', SectionController::class)->except('show');
+        Route::resource('subjects', SubjectController::class)->except('show');
+        Route::resource('class-sections', ClassSectionController::class)->except('show');
+        Route::resource('class-subjects', ClassSubjectController::class)->except('show');
     });
 
 require __DIR__.'/auth.php';

@@ -1,0 +1,28 @@
+<?php
+
+namespace App\Models;
+
+use App\Enums\SubjectType;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
+#[Fillable(['name', 'code', 'type'])]
+class Subject extends Model
+{
+    /** @use HasFactory<\Database\Factories\SubjectFactory> */
+    use HasFactory;
+
+    protected function casts(): array
+    {
+        return [
+            'type' => SubjectType::class,
+        ];
+    }
+
+    public function classSubjects(): HasMany
+    {
+        return $this->hasMany(ClassSubject::class);
+    }
+}
