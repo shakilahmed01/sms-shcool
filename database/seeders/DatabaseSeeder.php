@@ -1,0 +1,25 @@
+<?php
+
+namespace Database\Seeders;
+
+use App\Models\SchoolSetting;
+use App\Models\User;
+use Illuminate\Database\Seeder;
+
+class DatabaseSeeder extends Seeder
+{
+    /**
+     * Seed the application's database.
+     */
+    public function run(): void
+    {
+        $this->call(RolesAndPermissionsSeeder::class);
+
+        User::firstOrCreate(
+            ['email' => 'admin@school.test'],
+            ['name' => 'Super Admin', 'password' => 'password', 'email_verified_at' => now()],
+        )->syncRoles('super_admin');
+
+        SchoolSetting::current();
+    }
+}
