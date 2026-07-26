@@ -34,4 +34,9 @@ class SchoolClass extends Model
     {
         return $this->hasMany(Admission::class, 'applied_class_id');
     }
+
+    public function timetables(): HasMany
+    {
+        return $this->hasMany(Timetable::class, 'class_id');
+    }
 }

@@ -22,6 +22,7 @@ class DatabaseSeeder extends Seeder
         )->syncRoles('super_admin');
 
         $this->call(PeopleAndEnrollmentsSeeder::class);
+        $this->call(PeriodSeeder::class);
 
         SchoolSetting::current();
     }

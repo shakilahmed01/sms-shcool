@@ -46,4 +46,9 @@ class AcademicSession extends Model
     {
         return $this->hasMany(Admission::class);
     }
+
+    public function timetables(): HasMany
+    {
+        return $this->hasMany(Timetable::class);
+    }
 }

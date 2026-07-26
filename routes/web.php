@@ -7,12 +7,14 @@ use App\Http\Controllers\Admin\ClassSectionController;
 use App\Http\Controllers\Admin\ClassSubjectController;
 use App\Http\Controllers\Admin\EnrollmentController;
 use App\Http\Controllers\Admin\GuardianController;
+use App\Http\Controllers\Admin\PeriodController;
 use App\Http\Controllers\Admin\SchoolClassController;
 use App\Http\Controllers\Admin\SchoolSettingController;
 use App\Http\Controllers\Admin\SectionController;
 use App\Http\Controllers\Admin\StudentController;
 use App\Http\Controllers\Admin\SubjectController;
 use App\Http\Controllers\Admin\TeacherController;
+use App\Http\Controllers\Admin\TimetableController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 
@@ -85,6 +87,17 @@ Route::middleware(['auth', 'verified', 'role:super_admin|admin|teacher'])
         Route::get('attendance/reports/daily', [AttendanceController::class, 'daily'])->name('attendance.reports.daily');
         Route::get('attendance/reports/monthly', [AttendanceController::class, 'monthly'])->name('attendance.reports.monthly');
         Route::get('attendance/reports/student', [AttendanceController::class, 'student'])->name('attendance.reports.student');
+    });
+
+/*
+ * Timetable — admins manage; teachers may view.
+ */
+Route::middleware(['auth', 'verified', 'role:super_admin|admin|teacher'])
+    ->prefix('admin')
+    ->name('admin.')
+    ->group(function () {
+        Route::resource('periods', PeriodController::class)->except('show');
+        Route::resource('timetables', TimetableController::class)->except('show');
     });
 
 require __DIR__.'/auth.php';

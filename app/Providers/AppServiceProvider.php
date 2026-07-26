@@ -5,16 +5,20 @@ namespace App\Providers;
 use App\Models\Admission;
 use App\Models\Attendance;
 use App\Models\Guardian;
+use App\Models\Period;
 use App\Models\Student;
 use App\Models\StudentEnrollment;
 use App\Models\Teacher;
+use App\Models\Timetable;
 use App\Models\User;
 use App\Policies\AdmissionPolicy;
 use App\Policies\AttendancePolicy;
 use App\Policies\GuardianPolicy;
+use App\Policies\PeriodPolicy;
 use App\Policies\StudentEnrollmentPolicy;
 use App\Policies\StudentPolicy;
 use App\Policies\TeacherPolicy;
+use App\Policies\TimetablePolicy;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 
@@ -44,5 +48,7 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(StudentEnrollment::class, StudentEnrollmentPolicy::class);
         Gate::policy(Admission::class, AdmissionPolicy::class);
         Gate::policy(Attendance::class, AttendancePolicy::class);
+        Gate::policy(Period::class, PeriodPolicy::class);
+        Gate::policy(Timetable::class, TimetablePolicy::class);
     }
 }
