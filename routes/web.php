@@ -6,8 +6,13 @@ use App\Http\Controllers\Admin\AttendanceController;
 use App\Http\Controllers\Admin\ClassSectionController;
 use App\Http\Controllers\Admin\ClassSubjectController;
 use App\Http\Controllers\Admin\EnrollmentController;
+use App\Http\Controllers\Admin\ExamController;
+use App\Http\Controllers\Admin\ExamScheduleController;
+use App\Http\Controllers\Admin\GradeController;
 use App\Http\Controllers\Admin\GuardianController;
+use App\Http\Controllers\Admin\MarkController;
 use App\Http\Controllers\Admin\PeriodController;
+use App\Http\Controllers\Admin\ResultController;
 use App\Http\Controllers\Admin\SchoolClassController;
 use App\Http\Controllers\Admin\SchoolSettingController;
 use App\Http\Controllers\Admin\SectionController;
@@ -98,6 +103,39 @@ Route::middleware(['auth', 'verified', 'role:super_admin|admin|teacher'])
     ->group(function () {
         Route::resource('periods', PeriodController::class)->except('show');
         Route::resource('timetables', TimetableController::class)->except('show');
+    });
+
+/*
+ * Exams & results — admins manage/publish; teachers view exams and enter marks.
+ */
+Route::middleware(['auth', 'verified', 'role:super_admin|admin|teacher'])
+    ->prefix('admin')
+    ->name('admin.')
+    ->group(function () {
+        Route::post('exams/{exam}/activate', [ExamController::class, 'activate'])->name('exams.activate');
+        Route::post('exams/{exam}/publish', [ExamController::class, 'publish'])->name('exams.publish');
+        Route::post('exams/{exam}/unpublish', [ExamController::class, 'unpublish'])->name('exams.unpublish');
+        Route::resource('exams', ExamController::class);
+
+        Route::resource('exams.schedules', ExamScheduleController::class)
+            ->except(['index', 'show'])
+            ->parameters(['schedules' => 'schedule']);
+
+        Route::get('exams/{exam}/schedules/{schedule}/marks', [MarkController::class, 'index'])
+            ->name('exams.schedules.marks.index');
+        Route::get('exams/{exam}/schedules/{schedule}/marks/edit', [MarkController::class, 'edit'])
+            ->name('exams.schedules.marks.edit');
+        Route::put('exams/{exam}/schedules/{schedule}/marks', [MarkController::class, 'update'])
+            ->name('exams.schedules.marks.update');
+
+        Route::get('results', [ResultController::class, 'index'])->name('results.index');
+        Route::get('results/{exam}', [ResultController::class, 'show'])->name('results.show');
+        Route::get('results/{exam}/enrollments/{enrollment}/report-card', [ResultController::class, 'reportCard'])
+            ->name('results.report-card');
+        Route::get('results/{exam}/enrollments/{enrollment}/report-card.pdf', [ResultController::class, 'reportCardPdf'])
+            ->name('results.report-card.pdf');
+
+        Route::resource('grades', GradeController::class)->except('show');
     });
 
 require __DIR__.'/auth.php';

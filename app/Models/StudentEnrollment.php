@@ -53,4 +53,9 @@ class StudentEnrollment extends Model
     {
         return $this->hasMany(Attendance::class, 'enrollment_id');
     }
+
+    public function marks(): HasMany
+    {
+        return $this->hasMany(Mark::class, 'enrollment_id');
+    }
 }

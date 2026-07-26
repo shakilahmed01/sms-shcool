@@ -23,6 +23,7 @@ class DatabaseSeeder extends Seeder
 
         $this->call(PeopleAndEnrollmentsSeeder::class);
         $this->call(PeriodSeeder::class);
+        $this->call(GradeSeeder::class);
 
         SchoolSetting::current();
     }
