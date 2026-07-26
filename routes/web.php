@@ -17,6 +17,7 @@ use App\Http\Controllers\Admin\MarkController;
 use App\Http\Controllers\Admin\NoticeController;
 use App\Http\Controllers\Admin\PaymentController;
 use App\Http\Controllers\Admin\PeriodController;
+use App\Http\Controllers\Admin\ReportController;
 use App\Http\Controllers\Admin\ResultController;
 use App\Http\Controllers\Admin\SchoolClassController;
 use App\Http\Controllers\Admin\SchoolSettingController;
@@ -174,6 +175,22 @@ Route::middleware(['auth', 'verified', 'role:super_admin|admin'])
         Route::post('notices/{notice}/publish', [NoticeController::class, 'publish'])->name('notices.publish');
         Route::post('notices/{notice}/unpublish', [NoticeController::class, 'unpublish'])->name('notices.unpublish');
         Route::resource('notices', NoticeController::class);
+    });
+
+/*
+ * Reports & exports — admins and accountants (reports.view).
+ */
+Route::middleware(['auth', 'verified', 'role:super_admin|admin|accountant'])
+    ->prefix('admin')
+    ->name('admin.')
+    ->group(function () {
+        Route::get('reports', [ReportController::class, 'index'])->name('reports.index');
+        Route::get('reports/students', [ReportController::class, 'students'])->name('reports.students');
+        Route::get('reports/attendance-register', [ReportController::class, 'attendanceRegister'])->name('reports.attendance-register');
+        Route::get('reports/fee-collection', [ReportController::class, 'feeCollection'])->name('reports.fee-collection');
+        Route::get('reports/fee-defaulters', [ReportController::class, 'feeDefaulters'])->name('reports.fee-defaulters');
+        Route::get('reports/marksheets', [ReportController::class, 'marksheets'])->name('reports.marksheets');
+        Route::get('reports/admissions', [ReportController::class, 'admissions'])->name('reports.admissions');
     });
 
 require __DIR__.'/auth.php';
