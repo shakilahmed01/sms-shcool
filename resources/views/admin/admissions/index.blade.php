@@ -12,8 +12,6 @@
 
     <div class="py-12">
         <div class="max-w-6xl mx-auto sm:px-6 lg:px-8">
-            <x-flash />
-
             <div class="mb-4 flex flex-wrap gap-2">
                 <a href="{{ route('admin.admissions.index') }}"
                     class="inline-flex rounded-full px-3 py-1 text-xs font-semibold {{ $currentStatus === null ? 'bg-gray-800 text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200' }}">

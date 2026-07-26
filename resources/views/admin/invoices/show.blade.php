@@ -27,7 +27,6 @@
     </x-slot>
     <div class="py-12">
         <div class="max-w-5xl mx-auto sm:px-6 lg:px-8 space-y-6">
-            <x-flash />
             <div class="bg-white shadow sm:rounded-lg p-6 grid grid-cols-2 sm:grid-cols-4 gap-4 text-sm">
                 <div><div class="text-gray-500">{{ __('Total') }}</div><div class="font-semibold text-lg">{{ number_format($invoice->total, 2) }}</div></div>
                 <div><div class="text-gray-500">{{ __('Paid') }}</div><div class="font-semibold text-lg">{{ number_format($invoice->paid, 2) }}</div></div>

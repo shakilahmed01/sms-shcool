@@ -9,7 +9,6 @@
     </x-slot>
     <div class="py-12">
         <div class="max-w-6xl mx-auto sm:px-6 lg:px-8 space-y-6">
-            <x-flash />
             <form method="GET" action="{{ route('admin.invoices.index') }}" class="bg-white shadow sm:rounded-lg p-4 flex flex-wrap items-end gap-4">
                 <div>
                     <x-input-label for="academic_session_id" :value="__('Session')" />

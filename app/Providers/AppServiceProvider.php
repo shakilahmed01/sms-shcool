@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Models\AcademicSession;
 use App\Models\Admission;
 use App\Models\Attendance;
 use App\Models\Exam;
@@ -15,6 +16,7 @@ use App\Models\Mark;
 use App\Models\Notice;
 use App\Models\Payment;
 use App\Models\Period;
+use App\Models\SchoolSetting;
 use App\Models\Student;
 use App\Models\StudentEnrollment;
 use App\Models\Teacher;
@@ -38,6 +40,7 @@ use App\Policies\StudentPolicy;
 use App\Policies\TeacherPolicy;
 use App\Policies\TimetablePolicy;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -58,6 +61,13 @@ class AppServiceProvider extends ServiceProvider
         // super_admin bypasses all permission checks.
         Gate::before(function (User $user, string $ability) {
             return $user->hasRole('super_admin') ? true : null;
+        });
+
+        View::composer('layouts.*', function ($view) {
+            $view->with([
+                'school' => SchoolSetting::current(),
+                'currentSession' => AcademicSession::query()->where('is_current', true)->first(),
+            ]);
         });
 
         Gate::policy(Teacher::class, TeacherPolicy::class);

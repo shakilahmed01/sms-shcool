@@ -14,7 +14,6 @@
     </x-slot>
     <div class="py-12">
         <div class="max-w-3xl mx-auto sm:px-6 lg:px-8 space-y-4">
-            <x-flash />
             <div class="bg-white shadow sm:rounded-lg p-6 space-y-4">
                 <div class="text-sm text-gray-500">
                     {{ $notice->audience->label() }}

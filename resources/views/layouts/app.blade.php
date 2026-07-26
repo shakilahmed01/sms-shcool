@@ -7,30 +7,44 @@
 
         <title>{{ config('app.name', 'Laravel') }}</title>
 
-        <!-- Fonts -->
         <link rel="preconnect" href="https://fonts.bunny.net">
         <link href="https://fonts.bunny.net/css?family=figtree:400,500,600&display=swap" rel="stylesheet" />
 
-        <!-- Scripts -->
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
-    <body class="font-sans antialiased">
-        <div class="min-h-screen bg-gray-100">
-            @include('layouts.navigation')
+    <body class="font-sans antialiased text-slate-800">
+        <div
+            x-data="{ sidebarOpen: false }"
+            class="min-h-screen bg-slate-100"
+        >
+            <div
+                x-show="sidebarOpen"
+                x-transition.opacity
+                class="fixed inset-0 z-30 bg-slate-900/40 lg:hidden"
+                @click="sidebarOpen = false"
+            ></div>
 
-            <!-- Page Heading -->
-            @isset($header)
-                <header class="bg-white shadow">
-                    <div class="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
-                        {{ $header }}
-                    </div>
-                </header>
-            @endisset
+            <div class="lg:flex lg:min-h-screen">
+                @include('layouts.sidebar')
 
-            <!-- Page Content -->
-            <main>
-                {{ $slot }}
-            </main>
+                <div class="flex min-w-0 flex-1 flex-col">
+                    @include('layouts.topbar')
+
+                    @isset($header)
+                        <div class="border-b border-slate-200 bg-white">
+                            <div class="px-4 py-4 sm:px-6 lg:px-8">
+                                {{ $header }}
+                            </div>
+                        </div>
+                    @endisset
+
+                    <main class="flex-1">
+                        <div class="px-4 pt-4 sm:px-6 lg:px-8">
+                        </div>
+                        {{ $slot }}
+                    </main>
+                </div>
+            </div>
         </div>
     </body>
 </html>

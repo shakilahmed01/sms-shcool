@@ -10,7 +10,6 @@
     </x-slot>
     <div class="py-12">
         <div class="max-w-3xl mx-auto sm:px-6 lg:px-8 space-y-6">
-            <x-flash />
             <div class="bg-white shadow sm:rounded-lg p-6 space-y-3 text-sm">
                 <div class="flex justify-between"><span class="text-gray-500">{{ __('Invoice') }}</span><span>{{ $payment->invoice->invoice_no }}</span></div>
                 <div class="flex justify-between"><span class="text-gray-500">{{ __('Student') }}</span><span>{{ $payment->invoice->enrollment->student->full_name }}</span></div>

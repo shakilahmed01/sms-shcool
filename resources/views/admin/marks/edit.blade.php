@@ -11,8 +11,6 @@
 
     <div class="py-12">
         <div class="max-w-5xl mx-auto sm:px-6 lg:px-8 space-y-6">
-            <x-flash />
-
             <form method="POST" action="{{ route('admin.exams.schedules.marks.update', [$exam, $schedule]) }}" class="bg-white shadow sm:rounded-lg overflow-hidden">
                 @csrf
                 @method('PUT')

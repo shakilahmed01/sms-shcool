@@ -8,8 +8,6 @@
 
     <div class="py-12">
         <div class="max-w-5xl mx-auto sm:px-6 lg:px-8 space-y-6">
-            <x-flash />
-
             <form method="GET" action="{{ route('admin.attendance.create') }}" class="bg-white shadow sm:rounded-lg p-4 sm:p-6 grid grid-cols-1 sm:grid-cols-4 gap-4">
                 <div>
                     <x-input-label for="date" :value="__('Date')" />
