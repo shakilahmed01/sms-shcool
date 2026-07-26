@@ -66,6 +66,12 @@
                         </div>
                     @endif
 
+                    @if (Auth::user()->hasAnyRole(['super_admin', 'admin']) && Auth::user()->can('admissions.view'))
+                        <x-nav-link :href="route('admin.admissions.index')" :active="request()->routeIs('admin.admissions.*')">
+                            {{ __('Admissions') }}
+                        </x-nav-link>
+                    @endif
+
                     @if (Auth::user()->hasAnyRole(['super_admin', 'admin']) && Auth::user()->can('settings.view'))
                         <x-nav-link :href="route('admin.settings.edit')" :active="request()->routeIs('admin.settings.*')">
                             {{ __('School Settings') }}
@@ -167,6 +173,12 @@
                         {{ __('Parents') }}
                     </x-responsive-nav-link>
                 @endcan
+            @endif
+
+            @if (Auth::user()->hasAnyRole(['super_admin', 'admin']) && Auth::user()->can('admissions.view'))
+                <x-responsive-nav-link :href="route('admin.admissions.index')" :active="request()->routeIs('admin.admissions.*')">
+                    {{ __('Admissions') }}
+                </x-responsive-nav-link>
             @endif
 
             @if (Auth::user()->hasAnyRole(['super_admin', 'admin']) && Auth::user()->can('settings.view'))

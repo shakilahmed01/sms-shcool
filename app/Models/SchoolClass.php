@@ -29,4 +29,9 @@ class SchoolClass extends Model
     {
         return $this->hasMany(StudentEnrollment::class, 'class_id');
     }
+
+    public function admissions(): HasMany
+    {
+        return $this->hasMany(Admission::class, 'applied_class_id');
+    }
 }

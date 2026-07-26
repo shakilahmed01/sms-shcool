@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\AcademicSessionController;
+use App\Http\Controllers\Admin\AdmissionController;
 use App\Http\Controllers\Admin\ClassSectionController;
 use App\Http\Controllers\Admin\ClassSubjectController;
 use App\Http\Controllers\Admin\EnrollmentController;
@@ -58,6 +59,15 @@ Route::middleware(['auth', 'verified', 'role:super_admin|admin'])
         Route::resource('students', StudentController::class)->except('show');
         Route::resource('parents', GuardianController::class)->except('show');
         Route::resource('enrollments', EnrollmentController::class)->except('show');
+
+        // Admissions (Session 4)
+        Route::get('admissions/{admission}/approve', [AdmissionController::class, 'approveForm'])
+            ->name('admissions.approve-form');
+        Route::post('admissions/{admission}/approve', [AdmissionController::class, 'approve'])
+            ->name('admissions.approve');
+        Route::post('admissions/{admission}/reject', [AdmissionController::class, 'reject'])
+            ->name('admissions.reject');
+        Route::resource('admissions', AdmissionController::class);
     });
 
 require __DIR__.'/auth.php';

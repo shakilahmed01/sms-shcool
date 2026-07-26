@@ -60,4 +60,9 @@ class Student extends Model
     {
         return $this->hasMany(StudentEnrollment::class);
     }
+
+    public function admissions(): HasMany
+    {
+        return $this->hasMany(Admission::class);
+    }
 }
