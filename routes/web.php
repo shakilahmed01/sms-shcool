@@ -3,10 +3,14 @@
 use App\Http\Controllers\Admin\AcademicSessionController;
 use App\Http\Controllers\Admin\ClassSectionController;
 use App\Http\Controllers\Admin\ClassSubjectController;
+use App\Http\Controllers\Admin\EnrollmentController;
+use App\Http\Controllers\Admin\GuardianController;
 use App\Http\Controllers\Admin\SchoolClassController;
 use App\Http\Controllers\Admin\SchoolSettingController;
 use App\Http\Controllers\Admin\SectionController;
+use App\Http\Controllers\Admin\StudentController;
 use App\Http\Controllers\Admin\SubjectController;
+use App\Http\Controllers\Admin\TeacherController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 
@@ -48,6 +52,12 @@ Route::middleware(['auth', 'verified', 'role:super_admin|admin'])
         Route::resource('subjects', SubjectController::class)->except('show');
         Route::resource('class-sections', ClassSectionController::class)->except('show');
         Route::resource('class-subjects', ClassSubjectController::class)->except('show');
+
+        // People + enrollments (Session 3)
+        Route::resource('teachers', TeacherController::class)->except('show');
+        Route::resource('students', StudentController::class)->except('show');
+        Route::resource('parents', GuardianController::class)->except('show');
+        Route::resource('enrollments', EnrollmentController::class)->except('show');
     });
 
 require __DIR__.'/auth.php';

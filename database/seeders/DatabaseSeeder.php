@@ -21,6 +21,8 @@ class DatabaseSeeder extends Seeder
             ['name' => 'Super Admin', 'password' => 'password', 'email_verified_at' => now()],
         )->syncRoles('super_admin');
 
+        $this->call(PeopleAndEnrollmentsSeeder::class);
+
         SchoolSetting::current();
     }
 }

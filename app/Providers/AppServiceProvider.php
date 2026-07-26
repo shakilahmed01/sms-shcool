@@ -2,7 +2,15 @@
 
 namespace App\Providers;
 
+use App\Models\Guardian;
+use App\Models\Student;
+use App\Models\StudentEnrollment;
+use App\Models\Teacher;
 use App\Models\User;
+use App\Policies\GuardianPolicy;
+use App\Policies\StudentEnrollmentPolicy;
+use App\Policies\StudentPolicy;
+use App\Policies\TeacherPolicy;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 
@@ -25,5 +33,10 @@ class AppServiceProvider extends ServiceProvider
         Gate::before(function (User $user, string $ability) {
             return $user->hasRole('super_admin') ? true : null;
         });
+
+        Gate::policy(Teacher::class, TeacherPolicy::class);
+        Gate::policy(Student::class, StudentPolicy::class);
+        Gate::policy(Guardian::class, GuardianPolicy::class);
+        Gate::policy(StudentEnrollment::class, StudentEnrollmentPolicy::class);
     }
 }

@@ -17,4 +17,9 @@ class Section extends Model
     {
         return $this->hasMany(ClassSection::class);
     }
+
+    public function enrollments(): HasMany
+    {
+        return $this->hasMany(StudentEnrollment::class);
+    }
 }
