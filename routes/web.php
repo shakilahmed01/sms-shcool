@@ -14,6 +14,7 @@ use App\Http\Controllers\Admin\GradeController;
 use App\Http\Controllers\Admin\GuardianController;
 use App\Http\Controllers\Admin\InvoiceController;
 use App\Http\Controllers\Admin\MarkController;
+use App\Http\Controllers\Admin\NoticeController;
 use App\Http\Controllers\Admin\PaymentController;
 use App\Http\Controllers\Admin\PeriodController;
 use App\Http\Controllers\Admin\ResultController;
@@ -24,6 +25,8 @@ use App\Http\Controllers\Admin\StudentController;
 use App\Http\Controllers\Admin\SubjectController;
 use App\Http\Controllers\Admin\TeacherController;
 use App\Http\Controllers\Admin\TimetableController;
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\NoticeBoardController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 
@@ -31,9 +34,14 @@ Route::get('/', function () {
     return view('welcome');
 });
 
-Route::get('/dashboard', function () {
-    return view('dashboard');
-})->middleware(['auth', 'verified'])->name('dashboard');
+Route::get('/dashboard', DashboardController::class)
+    ->middleware(['auth', 'verified'])
+    ->name('dashboard');
+
+Route::middleware(['auth', 'verified'])->group(function () {
+    Route::get('/notices', [NoticeBoardController::class, 'index'])->name('notices.index');
+    Route::get('/notices/{notice}', [NoticeBoardController::class, 'show'])->name('notices.show');
+});
 
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
@@ -154,6 +162,18 @@ Route::middleware(['auth', 'verified', 'role:super_admin|admin|accountant'])
         Route::resource('invoices', InvoiceController::class)->except(['edit', 'update']);
         Route::get('payments/{payment}/receipt', [PaymentController::class, 'receipt'])->name('payments.receipt');
         Route::resource('payments', PaymentController::class)->except(['edit', 'update']);
+    });
+
+/*
+ * Notices management — admins.
+ */
+Route::middleware(['auth', 'verified', 'role:super_admin|admin'])
+    ->prefix('admin')
+    ->name('admin.')
+    ->group(function () {
+        Route::post('notices/{notice}/publish', [NoticeController::class, 'publish'])->name('notices.publish');
+        Route::post('notices/{notice}/unpublish', [NoticeController::class, 'unpublish'])->name('notices.unpublish');
+        Route::resource('notices', NoticeController::class);
     });
 
 require __DIR__.'/auth.php';

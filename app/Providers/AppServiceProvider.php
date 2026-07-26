@@ -12,6 +12,7 @@ use App\Models\Grade;
 use App\Models\Guardian;
 use App\Models\Invoice;
 use App\Models\Mark;
+use App\Models\Notice;
 use App\Models\Payment;
 use App\Models\Period;
 use App\Models\Student;
@@ -29,6 +30,7 @@ use App\Policies\GradePolicy;
 use App\Policies\GuardianPolicy;
 use App\Policies\InvoicePolicy;
 use App\Policies\MarkPolicy;
+use App\Policies\NoticePolicy;
 use App\Policies\PaymentPolicy;
 use App\Policies\PeriodPolicy;
 use App\Policies\StudentEnrollmentPolicy;
@@ -74,5 +76,6 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(FeeStructure::class, FeeStructurePolicy::class);
         Gate::policy(Invoice::class, InvoicePolicy::class);
         Gate::policy(Payment::class, PaymentPolicy::class);
+        Gate::policy(Notice::class, NoticePolicy::class);
     }
 }
