@@ -2,16 +2,25 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-#[Fillable(['notice_id', 'role', 'class_id'])]
 class NoticeRecipient extends Model
 {
     /** @use HasFactory<\Database\Factories\NoticeRecipientFactory> */
     use HasFactory;
+
+    /**
+     * The attributes that are mass assignable.
+     *
+     * @var list<string>
+     */
+    protected $fillable = [
+        'notice_id',
+        'role',
+        'class_id',
+    ];
 
     public function notice(): BelongsTo
     {

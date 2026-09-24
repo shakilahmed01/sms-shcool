@@ -3,25 +3,30 @@
 namespace App\Models;
 
 use App\Enums\DayOfWeek;
-use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-#[Fillable([
-    'academic_session_id',
-    'class_id',
-    'section_id',
-    'day_of_week',
-    'period_id',
-    'subject_id',
-    'teacher_id',
-    'room',
-])]
 class Timetable extends Model
 {
     /** @use HasFactory<\Database\Factories\TimetableFactory> */
     use HasFactory;
+
+    /**
+     * The attributes that are mass assignable.
+     *
+     * @var list<string>
+     */
+    protected $fillable = [
+        'academic_session_id',
+        'class_id',
+        'section_id',
+        'day_of_week',
+        'period_id',
+        'subject_id',
+        'teacher_id',
+        'room',
+    ];
 
     protected function casts(): array
     {

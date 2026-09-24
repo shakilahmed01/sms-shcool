@@ -3,27 +3,32 @@
 namespace App\Models;
 
 use App\Enums\InvoiceStatus;
-use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
-#[Fillable([
-    'invoice_no',
-    'enrollment_id',
-    'academic_session_id',
-    'total',
-    'paid',
-    'due',
-    'status',
-    'due_date',
-])]
 class Invoice extends Model
 {
     /** @use HasFactory<\Database\Factories\InvoiceFactory> */
     use HasFactory, SoftDeletes;
+
+    /**
+     * The attributes that are mass assignable.
+     *
+     * @var list<string>
+     */
+    protected $fillable = [
+        'invoice_no',
+        'enrollment_id',
+        'academic_session_id',
+        'total',
+        'paid',
+        'due',
+        'status',
+        'due_date',
+    ];
 
     protected function casts(): array
     {

@@ -2,16 +2,27 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-#[Fillable(['class_id', 'subject_id', 'academic_session_id', 'full_marks', 'pass_marks'])]
 class ClassSubject extends Model
 {
     /** @use HasFactory<\Database\Factories\ClassSubjectFactory> */
     use HasFactory;
+
+    /**
+     * The attributes that are mass assignable.
+     *
+     * @var list<string>
+     */
+    protected $fillable = [
+        'class_id',
+        'subject_id',
+        'academic_session_id',
+        'full_marks',
+        'pass_marks',
+    ];
 
     public function schoolClass(): BelongsTo
     {

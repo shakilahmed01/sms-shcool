@@ -6,7 +6,7 @@
         >
             <x-slot name="actions">
                 @can('admissions.create')
-                    <a href="{{ route('admin.admissions.create') }}" class="inline-flex items-center rounded-md bg-slate-800 px-4 py-2 text-xs font-semibold uppercase tracking-widest text-white hover:bg-slate-700">{{ __('New Application') }}</a>
+                    <a href="{{ route('admin.admissions.create') }}" class="sms-btn-primary">{{ __('New Application') }}</a>
                 @endcan
             </x-slot>
         </x-page-header>

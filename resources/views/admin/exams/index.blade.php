@@ -3,8 +3,8 @@
         <x-page-header :title="__('Exams')" :breadcrumbs="[['label' => __('Exams')]]">
             <x-slot name="actions">
                 @can('exams.manage')
-                    <a href="{{ route('admin.grades.index') }}" class="text-sm sms-link font-medium">{{ __('Grade Scale') }}</a>
-                    <a href="{{ route('admin.exams.create') }}" class="inline-flex items-center rounded-md bg-slate-800 px-4 py-2 text-xs font-semibold uppercase tracking-widest text-white hover:bg-slate-700">{{ __('New Exam') }}</a>
+                    <a href="{{ route('admin.grades.index') }}" class="text-xs sms-btn-secondary">{{ __('Grade Scale') }}</a>
+                    <a href="{{ route('admin.exams.create') }}" class="sms-btn-primary">{{ __('New Exam') }}</a>
                 @endcan
             </x-slot>
         </x-page-header>

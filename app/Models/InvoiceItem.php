@@ -2,21 +2,26 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-#[Fillable([
-    'invoice_id',
-    'fee_type_id',
-    'amount',
-    'description',
-])]
 class InvoiceItem extends Model
 {
     /** @use HasFactory<\Database\Factories\InvoiceItemFactory> */
     use HasFactory;
+
+    /**
+     * The attributes that are mass assignable.
+     *
+     * @var list<string>
+     */
+    protected $fillable = [
+        'invoice_id',
+        'fee_type_id',
+        'amount',
+        'description',
+    ];
 
     protected function casts(): array
     {

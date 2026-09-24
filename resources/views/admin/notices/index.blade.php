@@ -2,7 +2,7 @@
     <x-slot name="header">
         <x-page-header :title="__('Manage Notices')" :breadcrumbs="[['label' => __('Notices')]]">
             <x-slot name="actions">
-                <a href="{{ route('admin.notices.create') }}" class="inline-flex items-center rounded-md bg-slate-800 px-4 py-2 text-xs font-semibold uppercase tracking-widest text-white hover:bg-slate-700">{{ __('New Notice') }}</a>
+                <a href="{{ route('admin.notices.create') }}" class="sms-btn-primary">{{ __('New Notice') }}</a>
             </x-slot>
         </x-page-header>
     </x-slot>

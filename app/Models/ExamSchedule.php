@@ -2,26 +2,31 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-#[Fillable([
-    'exam_id',
-    'class_id',
-    'subject_id',
-    'exam_date',
-    'start_time',
-    'end_time',
-    'full_marks',
-    'pass_marks',
-])]
 class ExamSchedule extends Model
 {
     /** @use HasFactory<\Database\Factories\ExamScheduleFactory> */
     use HasFactory;
+
+    /**
+     * The attributes that are mass assignable.
+     *
+     * @var list<string>
+     */
+    protected $fillable = [
+        'exam_id',
+        'class_id',
+        'subject_id',
+        'exam_date',
+        'start_time',
+        'end_time',
+        'full_marks',
+        'pass_marks',
+    ];
 
     protected function casts(): array
     {

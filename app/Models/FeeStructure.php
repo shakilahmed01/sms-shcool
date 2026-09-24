@@ -2,22 +2,27 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-#[Fillable([
-    'academic_session_id',
-    'class_id',
-    'fee_type_id',
-    'amount',
-    'due_day',
-])]
 class FeeStructure extends Model
 {
     /** @use HasFactory<\Database\Factories\FeeStructureFactory> */
     use HasFactory;
+
+    /**
+     * The attributes that are mass assignable.
+     *
+     * @var list<string>
+     */
+    protected $fillable = [
+        'academic_session_id',
+        'class_id',
+        'fee_type_id',
+        'amount',
+        'due_day',
+    ];
 
     protected function casts(): array
     {

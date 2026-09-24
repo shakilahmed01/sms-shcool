@@ -194,3 +194,55 @@ Route::middleware(['auth', 'verified', 'role:super_admin|admin|accountant'])
     });
 
 require __DIR__.'/auth.php';
+
+/*
+ * Fallback media routes for production environments where symlinks are missing, broken, or files are in public/storage.
+ */
+Route::get('/storage/{path}', function (string $path) {
+    $candidates = [
+        storage_path('app/public/' . $path),
+        public_path('storage/' . $path),
+        public_path($path),
+    ];
+
+    foreach ($candidates as $file) {
+        if (file_exists($file) && is_file($file)) {
+            return response()->file($file);
+        }
+    }
+
+    abort(404);
+})->where('path', '.*');
+
+Route::get('/settings/{path}', function (string $path) {
+    $candidates = [
+        public_path('settings/' . $path),
+        storage_path('app/public/settings/' . $path),
+        public_path('storage/settings/' . $path),
+    ];
+
+    foreach ($candidates as $file) {
+        if (file_exists($file) && is_file($file)) {
+            return response()->file($file);
+        }
+    }
+
+    abort(404);
+})->where('path', '.*');
+
+Route::get('/students/{path}', function (string $path) {
+    $candidates = [
+        public_path('students/' . $path),
+        storage_path('app/public/students/' . $path),
+        public_path('storage/students/' . $path),
+    ];
+
+    foreach ($candidates as $file) {
+        if (file_exists($file) && is_file($file)) {
+            return response()->file($file);
+        }
+    }
+
+    abort(404);
+})->where('path', '.*');
+

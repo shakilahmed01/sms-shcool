@@ -6,7 +6,7 @@
         >
             <x-slot name="actions">
                 @can('parents.create')
-                    <a href="{{ route('admin.parents.create') }}" class="inline-flex items-center rounded-md bg-slate-800 px-4 py-2 text-xs font-semibold uppercase tracking-widest text-white hover:bg-slate-700">{{ __('New Parent') }}</a>
+                    <a href="{{ route('admin.parents.create') }}" class="sms-btn-primary">{{ __('New Parent') }}</a>
                 @endcan
             </x-slot>
         </x-page-header>

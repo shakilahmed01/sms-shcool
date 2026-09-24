@@ -3,7 +3,7 @@
         <x-page-header :title="__('Invoices')" :breadcrumbs="[['label' => __('Fees')], ['label' => __('Invoices')]]">
             <x-slot name="actions">
                 @can('fees.manage')
-                    <a href="{{ route('admin.invoices.create') }}" class="inline-flex items-center rounded-md bg-slate-800 px-4 py-2 text-xs font-semibold uppercase tracking-widest text-white hover:bg-slate-700">{{ __('Generate Invoices') }}</a>
+                    <a href="{{ route('admin.invoices.create') }}" class="sms-btn-primary">{{ __('Generate Invoices') }}</a>
                 @endcan
             </x-slot>
         </x-page-header>

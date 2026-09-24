@@ -64,9 +64,15 @@ class AppServiceProvider extends ServiceProvider
         });
 
         View::composer('layouts.*', function ($view) {
+            $user = auth()->user();
+            $recentNotices = $user
+                ? rescue(fn () => app(\App\Services\NoticeService::class)->visibleFor($user, 5), collect())
+                : collect();
+
             $view->with([
-                'school' => SchoolSetting::current(),
-                'currentSession' => AcademicSession::query()->where('is_current', true)->first(),
+                'school' => rescue(fn () => SchoolSetting::current(), null),
+                'currentSession' => rescue(fn () => AcademicSession::query()->where('is_current', true)->first(), null),
+                'recentNotices' => $recentNotices,
             ]);
         });
 

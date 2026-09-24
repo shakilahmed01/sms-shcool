@@ -4,7 +4,6 @@ namespace App\Models;
 
 use App\Enums\Gender;
 use App\Enums\StudentStatus;
-use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -12,22 +11,28 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
-#[Fillable([
-    'user_id',
-    'admission_no',
-    'first_name',
-    'last_name',
-    'dob',
-    'gender',
-    'blood_group',
-    'address',
-    'photo',
-    'status',
-])]
 class Student extends Model
 {
     /** @use HasFactory<\Database\Factories\StudentFactory> */
     use HasFactory, SoftDeletes;
+
+    /**
+     * The attributes that are mass assignable.
+     *
+     * @var list<string>
+     */
+    protected $fillable = [
+        'user_id',
+        'admission_no',
+        'first_name',
+        'last_name',
+        'dob',
+        'gender',
+        'blood_group',
+        'address',
+        'photo',
+        'status',
+    ];
 
     protected function casts(): array
     {

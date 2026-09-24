@@ -3,13 +3,21 @@
 namespace App\Models;
 
 use App\Enums\ParentRelation;
-use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\Pivot;
 
-#[Fillable(['student_id', 'parent_id', 'relation'])]
 class StudentParent extends Pivot
 {
+    /**
+     * The attributes that are mass assignable.
+     *
+     * @var list<string>
+     */
+    protected $fillable = [
+        'student_id',
+        'parent_id',
+        'relation',
+    ];
     protected $table = 'student_parent';
 
     public $incrementing = true;

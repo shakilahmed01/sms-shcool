@@ -3,24 +3,29 @@
 namespace App\Models;
 
 use App\Enums\EnrollmentStatus;
-use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-#[Fillable([
-    'student_id',
-    'academic_session_id',
-    'class_id',
-    'section_id',
-    'roll_no',
-    'status',
-])]
 class StudentEnrollment extends Model
 {
     /** @use HasFactory<\Database\Factories\StudentEnrollmentFactory> */
     use HasFactory;
+
+    /**
+     * The attributes that are mass assignable.
+     *
+     * @var list<string>
+     */
+    protected $fillable = [
+        'student_id',
+        'academic_session_id',
+        'class_id',
+        'section_id',
+        'roll_no',
+        'status',
+    ];
 
     protected function casts(): array
     {

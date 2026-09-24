@@ -3,7 +3,7 @@
         <x-page-header :title="__('Class Subjects')" :breadcrumbs="[['label' => __('Academic')], ['label' => __('Class Subjects')]]">
             <x-slot name="actions">
                 @can('academic.create')
-                    <a href="{{ route('admin.class-subjects.create') }}" class="inline-flex items-center rounded-md bg-slate-800 px-4 py-2 text-xs font-semibold uppercase tracking-widest text-white hover:bg-slate-700">{{ __('Assign Subject') }}</a>
+                    <a href="{{ route('admin.class-subjects.create') }}" class="sms-btn-primary">{{ __('Assign Subject') }}</a>
                 @endcan
             </x-slot>
         </x-page-header>

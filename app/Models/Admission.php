@@ -4,31 +4,36 @@ namespace App\Models;
 
 use App\Enums\AdmissionStatus;
 use App\Enums\Gender;
-use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-#[Fillable([
-    'application_no',
-    'first_name',
-    'last_name',
-    'dob',
-    'gender',
-    'blood_group',
-    'address',
-    'applied_class_id',
-    'academic_session_id',
-    'status',
-    'reviewed_by',
-    'reviewed_at',
-    'notes',
-    'student_id',
-])]
 class Admission extends Model
 {
     /** @use HasFactory<\Database\Factories\AdmissionFactory> */
     use HasFactory;
+
+    /**
+     * The attributes that are mass assignable.
+     *
+     * @var list<string>
+     */
+    protected $fillable = [
+        'application_no',
+        'first_name',
+        'last_name',
+        'dob',
+        'gender',
+        'blood_group',
+        'address',
+        'applied_class_id',
+        'academic_session_id',
+        'status',
+        'reviewed_by',
+        'reviewed_at',
+        'notes',
+        'student_id',
+    ];
 
     protected function casts(): array
     {
